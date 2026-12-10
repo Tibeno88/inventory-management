@@ -434,7 +434,44 @@ export default {
     },
   },
 
+  backlog: {
+    title: "Backlog Management",
+    description: "Track and resolve inventory shortages",
+    loadError: "Failed to load backlog",
+    stats: {
+      high: "High Priority",
+      medium: "Medium Priority",
+      low: "Low Priority",
+      total: "Total Backlog Items",
+    },
+    items: {
+      title: "Backlog Items",
+    },
+    units: {
+      one: "{n} unit",
+      other: "{n} units",
+    },
+    unitsShort: {
+      one: "{n} unit short",
+      other: "{n} units short",
+    },
+    days: {
+      one: "{n} day",
+      other: "{n} days",
+    },
+    detail: {
+      title: "Inventory Shortage Details",
+      sku: "SKU",
+      itemSku: "Item SKU",
+      priority: "{priority} Priority",
+      shortageAmount: "Shortage Amount",
+      expectedDate: "Expected Date",
+      status: "Status",
+    },
+  },
+
   common: {
+    notAvailable: "N/A",
     loading: "Loading...",
     error: "Error",
     noData: "No data available",

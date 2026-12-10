@@ -432,7 +432,44 @@ export default {
     },
   },
 
+  backlog: {
+    title: "バックログ管理",
+    description: "在庫不足の追跡と解消",
+    loadError: "バックログの読み込みに失敗しました",
+    stats: {
+      high: "優先度：高",
+      medium: "優先度：中",
+      low: "優先度：低",
+      total: "バックログ品目合計",
+    },
+    items: {
+      title: "バックログ品目",
+    },
+    units: {
+      one: "{n}個",
+      other: "{n}個",
+    },
+    unitsShort: {
+      one: "{n}個不足",
+      other: "{n}個不足",
+    },
+    days: {
+      one: "{n}日",
+      other: "{n}日",
+    },
+    detail: {
+      title: "在庫不足の詳細",
+      sku: "SKU",
+      itemSku: "品目SKU",
+      priority: "優先度：{priority}",
+      shortageAmount: "不足数量",
+      expectedDate: "納品予定日",
+      status: "ステータス",
+    },
+  },
+
   common: {
+    notAvailable: "該当なし",
     loading: "読み込み中...",
     error: "エラー",
     noData: "データがありません",
@@ -480,6 +517,11 @@ export default {
     "USB-C PD 100W Power Supply": "USB-C PD 100W電源",
     "Battery Backup Power Supply": "バッテリバックアップ電源",
     "Adjustable Bench Power Supply": "可変ベンチ電源",
+    // Items that only appear in the backlog data
+    "Oil Filter Cartridge": "オイルフィルターカートリッジ",
+    "Electric Motor 5HP": "電動モーター 5HP",
+    "Pressure Relief Valve": "圧力リリーフバルブ",
+    "Industrial Widget Type A": "産業用ウィジェット タイプA",
   },
 
   // Customer Names
