@@ -5,6 +5,47 @@
       <p>{{ t('orders.description') }}</p>
     </div>
 
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">{{ t('orders.submitted.title') }} ({{ submittedOrders.length }})</h3>
+      </div>
+      <div v-if="submittedError" class="error">{{ submittedError }}</div>
+      <div v-else-if="submittedOrders.length === 0" class="submitted-empty">
+        {{ t('orders.submitted.empty') }}
+      </div>
+      <div v-else class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('orders.submitted.table.orderNumber') }}</th>
+              <th>{{ t('orders.submitted.table.submitted') }}</th>
+              <th>{{ t('orders.submitted.table.items') }}</th>
+              <th>{{ t('orders.submitted.table.total') }}</th>
+              <th>{{ t('orders.submitted.table.leadTime') }}</th>
+              <th>{{ t('orders.submitted.table.expectedDelivery') }}</th>
+              <th>{{ t('orders.submitted.table.status') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in submittedOrders" :key="order.id">
+              <td><strong>{{ order.id }}</strong></td>
+              <td>{{ formatSubmittedDate(order.submitted_at) }}</td>
+              <td :title="getSkuList(order)">
+                {{ t('orders.itemsCount', { count: order.items.length }) }}
+                <div class="submitted-skus">{{ getSkuList(order) }}</div>
+              </td>
+              <td><strong>{{ formatSubmittedTotal(order.total_cost) }}</strong></td>
+              <td>{{ t('orders.submitted.leadTime', { days: order.lead_time_days }) }}</td>
+              <td>{{ formatSubmittedDate(order.expected_delivery) }}</td>
+              <td>
+                <span class="badge info">{{ t('orders.submitted.status.submitted') }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
@@ -83,6 +124,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -95,6 +137,9 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    // Restocking orders: independent of the global filters and of the orders table state
+    const submittedOrders = ref([])
+    const submittedError = ref(null)
 
     // Use shared filters
     const {
@@ -143,23 +188,56 @@ export default {
       return statusMap[status] || 'info'
     }
 
+    // Date-only strings (YYYY-MM-DD) parse as UTC midnight, which shows the previous day in
+    // negative time zones: force local midnight instead
+    const parseDate = (dateString) =>
+      new Date(String(dateString).length === 10 ? `${dateString}T00:00:00` : dateString)
+
     const formatDate = (dateString) => {
       const { currentLocale } = useI18n()
       const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
-      return new Date(dateString).toLocaleDateString(locale, {
+      return parseDate(dateString).toLocaleDateString(locale, {
         year: 'numeric',
         month: 'short',
         day: 'numeric'
       })
     }
 
-    onMounted(loadOrders)
+    const loadSubmittedOrders = async () => {
+      try {
+        submittedError.value = null
+        submittedOrders.value = await api.getRestockingOrders()
+      } catch (err) {
+        submittedError.value = t('orders.submitted.loadError') + ': ' + err.message
+      }
+    }
+
+    const formatSubmittedDate = (dateString) => {
+      if (!dateString || isNaN(parseDate(dateString).getTime())) return '-'
+      return formatDate(dateString)
+    }
+
+    const formatSubmittedTotal = (amount) => {
+      return formatCurrencyWithDecimals(Number(amount) || 0, currentCurrency.value, 2)
+    }
+
+    const getSkuList = (order) => order.items.map(item => item.sku).join(', ')
+
+    onMounted(() => {
+      loadOrders()
+      loadSubmittedOrders()
+    })
 
     return {
       t,
       loading,
       error,
       orders,
+      submittedOrders,
+      submittedError,
+      formatSubmittedDate,
+      formatSubmittedTotal,
+      getSkuList,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
@@ -172,6 +250,22 @@ export default {
 </script>
 
 <style scoped>
+.submitted-empty {
+  text-align: center;
+  padding: 1.5rem;
+  color: #64748b;
+  font-size: 0.938rem;
+}
+
+.submitted-skus {
+  font-size: 0.75rem;
+  color: #64748b;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Fixed table layout to prevent column shifting */
 .orders-table {
   table-layout: fixed;

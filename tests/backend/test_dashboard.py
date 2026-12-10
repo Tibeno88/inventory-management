@@ -1,7 +1,6 @@
 """
 Tests for dashboard API endpoints.
 """
-import pytest
 
 
 class TestDashboardEndpoints:
@@ -21,7 +20,7 @@ class TestDashboardEndpoints:
             "low_stock_items",
             "pending_orders",
             "total_backlog_items",
-            "total_orders_value"
+            "total_orders_value",
         ]
 
         for field in required_fields:
@@ -125,7 +124,8 @@ class TestDashboardEndpoints:
 
         # Count processing and backordered orders
         pending_count = sum(
-            1 for order in all_orders
+            1
+            for order in all_orders
             if order["status"].lower() in ["processing", "backordered"]
         )
 
@@ -143,7 +143,8 @@ class TestDashboardEndpoints:
 
         # Count items at or below reorder point
         low_stock_count = sum(
-            1 for item in all_inventory
+            1
+            for item in all_inventory
             if item["quantity_on_hand"] <= item["reorder_point"]
         )
 
@@ -161,8 +162,7 @@ class TestDashboardEndpoints:
 
         # Calculate total value
         expected_value = sum(
-            item["quantity_on_hand"] * item["unit_cost"]
-            for item in all_inventory
+            item["quantity_on_hand"] * item["unit_cost"] for item in all_inventory
         )
 
         # Get dashboard summary
