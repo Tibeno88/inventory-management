@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from typing import Annotated, List, Literal, Optional
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 from mock_data import (
@@ -51,20 +52,15 @@ def filter_by_month(items: list, month: Optional[str]) -> list:
     if not month or month == "all":
         return items
 
+    # Compare against the YYYY-MM prefix only: the old substring test matched
+    # anywhere in the date, so a short value like "01" or "-0" matched far too much.
     if month.startswith("Q"):
-        # Handle quarters
-        if month in QUARTER_MAP:
-            months = QUARTER_MAP[month]
-            return [
-                item
-                for item in items
-                if any(m in item.get("order_date", "") for m in months)
-            ]
-    else:
-        # Direct month match
-        return [item for item in items if month in item.get("order_date", "")]
+        if month not in QUARTER_MAP:
+            return items
+        months = QUARTER_MAP[month]
+        return [i for i in items if str(i.get("order_date", ""))[:7] in months]
 
-    return items
+    return [i for i in items if str(i.get("order_date", ""))[:7] == month]
 
 
 def apply_filters(
@@ -99,11 +95,27 @@ def apply_filters(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    # Only the dev frontend may call the API from a browser. No cookies are used,
+    # so credentials stay off (wildcard + credentials let any site read the API).
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type"],
 )
+# Reject unexpected Host headers (DNS rebinding). "testserver" is the TestClient host.
+app.add_middleware(
+    TrustedHostMiddleware,
+    allowed_hosts=["localhost", "127.0.0.1", "testserver"],
+)
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    """Basic hardening headers on every API response."""
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
 
 
 # Data models
@@ -191,7 +203,8 @@ class CreatePurchaseOrderRequest(BaseModel):
     # allow_inf_nan=False: inf would pass ge=0 and later crash serialization (500)
     unit_cost: float = Field(ge=0, le=MAX_AMOUNT, allow_inf_nan=False)
     expected_delivery_date: str
-    notes: Optional[str] = None
+    # Size cap: in-memory storage must not grow with arbitrarily large bodies
+    notes: Optional[Annotated[str, StringConstraints(max_length=2000)]] = None
 
     @field_validator("expected_delivery_date")
     @classmethod
@@ -209,7 +222,9 @@ class Task(BaseModel):
 
 class CreateTaskRequest(BaseModel):
     # Stripped before the length check so a whitespace-only title is rejected
-    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+    title: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+    ]
     priority: Literal["high", "medium", "low"]
     dueDate: str
 
@@ -649,4 +664,5 @@ def get_purchase_order(backlog_item_id: str):
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    # Loopback only: the API has no authentication, so it must not listen on the LAN
+    uvicorn.run(app, host="127.0.0.1", port=8001)

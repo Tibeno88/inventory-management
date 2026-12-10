@@ -7,6 +7,7 @@ export default {
     finance: "財務",
     demandForecast: "需要予測",
     restocking: "補充発注",
+    reports: "レポート",
     companyName: "触媒コンポーネンツ",
     subtitle: "在庫管理システム",
   },
@@ -177,6 +178,39 @@ export default {
     success: "注文 {id} を送信しました。リードタイムの目安: {days}日。",
     loadError: "推奨品目の読み込みに失敗しました",
     submitError: "発注に失敗しました",
+  },
+
+  // Reports
+  reports: {
+    title: "業績レポート",
+    description: "四半期の業績指標と月次トレンドを表示",
+    loadError: "レポートの読み込みに失敗しました",
+    quarterly: {
+      title: "四半期業績",
+      quarter: "四半期",
+      totalOrders: "総注文数",
+      totalRevenue: "総収益",
+      avgOrderValue: "平均注文額",
+      fulfillmentRate: "出荷完了率",
+    },
+    trend: {
+      title: "月次収益トレンド",
+    },
+    mom: {
+      title: "前月比分析",
+      month: "月",
+      orders: "注文数",
+      revenue: "収益",
+      change: "増減",
+      growthRate: "成長率",
+      notAvailable: "該当なし",
+    },
+    stats: {
+      totalRevenue: "総収益",
+      avgMonthlyRevenue: "月平均収益",
+      totalOrders: "総注文数",
+      bestQuarter: "最高業績の四半期",
+    },
   },
 
   // Finance/Spending
@@ -398,7 +432,44 @@ export default {
     },
   },
 
+  backlog: {
+    title: "バックログ管理",
+    description: "在庫不足の追跡と解消",
+    loadError: "バックログの読み込みに失敗しました",
+    stats: {
+      high: "優先度：高",
+      medium: "優先度：中",
+      low: "優先度：低",
+      total: "バックログ品目合計",
+    },
+    items: {
+      title: "バックログ品目",
+    },
+    units: {
+      one: "{n}個",
+      other: "{n}個",
+    },
+    unitsShort: {
+      one: "{n}個不足",
+      other: "{n}個不足",
+    },
+    days: {
+      one: "{n}日",
+      other: "{n}日",
+    },
+    detail: {
+      title: "在庫不足の詳細",
+      sku: "SKU",
+      itemSku: "品目SKU",
+      priority: "優先度：{priority}",
+      shortageAmount: "不足数量",
+      expectedDate: "納品予定日",
+      status: "ステータス",
+    },
+  },
+
   common: {
+    notAvailable: "該当なし",
     loading: "読み込み中...",
     error: "エラー",
     noData: "データがありません",
@@ -446,6 +517,11 @@ export default {
     "USB-C PD 100W Power Supply": "USB-C PD 100W電源",
     "Battery Backup Power Supply": "バッテリバックアップ電源",
     "Adjustable Bench Power Supply": "可変ベンチ電源",
+    // Items that only appear in the backlog data
+    "Oil Filter Cartridge": "オイルフィルターカートリッジ",
+    "Electric Motor 5HP": "電動モーター 5HP",
+    "Pressure Relief Valve": "圧力リリーフバルブ",
+    "Industrial Widget Type A": "産業用ウィジェット タイプA",
   },
 
   // Customer Names

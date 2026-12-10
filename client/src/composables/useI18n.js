@@ -51,6 +51,9 @@ export function useI18n() {
     return key
   }
 
+  // Plural-aware lookup: `<key>.one` when n === 1, `<key>.other` otherwise; {n} is the count
+  const tp = (key, n) => t(`${key}.${n === 1 ? 'one' : 'other'}`, { n })
+
   const replacePlaceholders = (text, params) => {
     return text.replace(/\{(\w+)\}/g, (match, key) => {
       return params[key] !== undefined ? params[key] : match
@@ -116,6 +119,7 @@ export function useI18n() {
 
   return {
     t,
+    tp,
     setLocale,
     currentLocale: computed(() => currentLocale.value),
     currentCurrency,

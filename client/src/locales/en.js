@@ -7,6 +7,7 @@ export default {
     finance: "Finance",
     demandForecast: "Demand Forecast",
     restocking: "Restocking",
+    reports: "Reports",
     companyName: "Catalyst Components",
     subtitle: "Inventory Management System",
   },
@@ -179,6 +180,39 @@ export default {
     success: "Order {id} submitted. Estimated lead time: {days} days.",
     loadError: "Failed to load recommendations",
     submitError: "Failed to place order",
+  },
+
+  // Reports
+  reports: {
+    title: "Performance Reports",
+    description: "View quarterly performance metrics and monthly trends",
+    loadError: "Failed to load reports",
+    quarterly: {
+      title: "Quarterly Performance",
+      quarter: "Quarter",
+      totalOrders: "Total Orders",
+      totalRevenue: "Total Revenue",
+      avgOrderValue: "Avg Order Value",
+      fulfillmentRate: "Fulfillment Rate",
+    },
+    trend: {
+      title: "Monthly Revenue Trend",
+    },
+    mom: {
+      title: "Month-over-Month Analysis",
+      month: "Month",
+      orders: "Orders",
+      revenue: "Revenue",
+      change: "Change",
+      growthRate: "Growth Rate",
+      notAvailable: "N/A",
+    },
+    stats: {
+      totalRevenue: "Total Revenue",
+      avgMonthlyRevenue: "Avg Monthly Revenue",
+      totalOrders: "Total Orders",
+      bestQuarter: "Best Performing Quarter",
+    },
   },
 
   // Finance/Spending
@@ -400,7 +434,44 @@ export default {
     },
   },
 
+  backlog: {
+    title: "Backlog Management",
+    description: "Track and resolve inventory shortages",
+    loadError: "Failed to load backlog",
+    stats: {
+      high: "High Priority",
+      medium: "Medium Priority",
+      low: "Low Priority",
+      total: "Total Backlog Items",
+    },
+    items: {
+      title: "Backlog Items",
+    },
+    units: {
+      one: "{n} unit",
+      other: "{n} units",
+    },
+    unitsShort: {
+      one: "{n} unit short",
+      other: "{n} units short",
+    },
+    days: {
+      one: "{n} day",
+      other: "{n} days",
+    },
+    detail: {
+      title: "Inventory Shortage Details",
+      sku: "SKU",
+      itemSku: "Item SKU",
+      priority: "{priority} Priority",
+      shortageAmount: "Shortage Amount",
+      expectedDate: "Expected Date",
+      status: "Status",
+    },
+  },
+
   common: {
+    notAvailable: "N/A",
     loading: "Loading...",
     error: "Error",
     noData: "No data available",
